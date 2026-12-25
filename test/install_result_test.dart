@@ -3,7 +3,11 @@ import 'package:esim_manager/esim_manager_platform_interface.dart';
 
 void main() {
   test('fromPlatformPayload handles status string', () {
-    final res = InstallResult.fromPlatformPayload({'status': 'success', 'message': 'ok', 'profileId': 'p1'});
+    final res = InstallResult.fromPlatformPayload({
+      'status': 'success',
+      'message': 'ok',
+      'profileId': 'p1',
+    });
     expect(res.status, InstallStatus.success);
     expect(res.profileId, 'p1');
   });
@@ -12,7 +16,10 @@ void main() {
     final res1 = InstallResult.fromPlatformPayload({'accepted': true});
     expect(res1.status, InstallStatus.success);
 
-    final res2 = InstallResult.fromPlatformPayload({'accepted': false, 'message': 'user declined'});
+    final res2 = InstallResult.fromPlatformPayload({
+      'accepted': false,
+      'message': 'user declined',
+    });
     expect(res2.status, InstallStatus.failed);
     expect(res2.message, 'user declined');
   });

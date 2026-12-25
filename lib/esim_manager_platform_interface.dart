@@ -29,12 +29,12 @@ class EsimProfile {
   }
 
   Map<String, dynamic> toMap() => {
-        'id': id,
-        'iccid': iccid,
-        'eid': eid,
-        'nickname': nickname,
-        'isActive': isActive,
-      };
+    'id': id,
+    'iccid': iccid,
+    'eid': eid,
+    'nickname': nickname,
+    'isActive': isActive,
+  };
 }
 
 enum InstallStatus { success, failed, pending }
@@ -51,8 +51,8 @@ class InstallResult {
     final status = statusStr == 'success'
         ? InstallStatus.success
         : statusStr == 'pending'
-            ? InstallStatus.pending
-            : InstallStatus.failed;
+        ? InstallStatus.pending
+        : InstallStatus.failed;
     return InstallResult(
       status: status,
       message: map['message']?.toString(),
@@ -64,7 +64,10 @@ class InstallResult {
   /// into a conservative [InstallResult]. This helps normalize different platform callback shapes.
   factory InstallResult.fromPlatformPayload(Map<dynamic, dynamic>? payload) {
     if (payload == null) {
-      return InstallResult(status: InstallStatus.failed, message: 'empty payload');
+      return InstallResult(
+        status: InstallStatus.failed,
+        message: 'empty payload',
+      );
     }
 
     // If the platform already provides a clear `status`, prefer that.
@@ -76,42 +79,60 @@ class InstallResult {
     final accepted = payload['accepted'];
     if (accepted is bool) {
       if (accepted) {
-        return InstallResult(status: InstallStatus.success, message: payload['message']?.toString());
+        return InstallResult(
+          status: InstallStatus.success,
+          message: payload['message']?.toString(),
+        );
       }
-      return InstallResult(status: InstallStatus.failed, message: payload['message']?.toString());
+      return InstallResult(
+        status: InstallStatus.failed,
+        message: payload['message']?.toString(),
+      );
     }
 
     // Android-style: look for numeric result codes (common keys)
     final int? code = (payload['resultCode'] is int)
         ? payload['resultCode'] as int
         : (payload['result'] is int)
-            ? payload['result'] as int
-            : (payload['code'] is int)
-                ? payload['code'] as int
-                : null;
+        ? payload['result'] as int
+        : (payload['code'] is int)
+        ? payload['code'] as int
+        : null;
     if (code != null) {
       // Heuristic: 0 => success, other => failure (we don't assume other meanings)
       if (code == 0) {
-        return InstallResult(status: InstallStatus.success, message: 'resultCode=0');
+        return InstallResult(
+          status: InstallStatus.success,
+          message: 'resultCode=0',
+        );
       }
-      return InstallResult(status: InstallStatus.failed, message: 'resultCode=$code');
+      return InstallResult(
+        status: InstallStatus.failed,
+        message: 'resultCode=$code',
+      );
     }
 
     // Fallback: look for known message or error fields
     final msg = payload['message'] ?? payload['error'] ?? payload['msg'];
     if (msg != null) {
-      return InstallResult(status: InstallStatus.failed, message: msg.toString());
+      return InstallResult(
+        status: InstallStatus.failed,
+        message: msg.toString(),
+      );
     }
 
     // Unknown payload shape — return failed conservatively but include raw payload as message
-    return InstallResult(status: InstallStatus.failed, message: 'unrecognized payload: ${payload.toString()}');
+    return InstallResult(
+      status: InstallStatus.failed,
+      message: 'unrecognized payload: ${payload.toString()}',
+    );
   }
 
   Map<String, dynamic> toMap() => {
-        'status': status.toString().split('.').last,
-        'message': message,
-        'profileId': profileId,
-      };
+    'status': status.toString().split('.').last,
+    'message': message,
+    'profileId': profileId,
+  };
 }
 
 /// A typed install event that combines the platform request id, parsed result and raw payload.
@@ -120,11 +141,16 @@ class InstallEvent {
   final InstallResult result;
   final Map<String, dynamic>? rawPayload;
 
-  InstallEvent({required this.requestId, required this.result, this.rawPayload});
+  InstallEvent({
+    required this.requestId,
+    required this.result,
+    this.rawPayload,
+  });
 
   factory InstallEvent.fromRaw(Map<dynamic, dynamic> raw) {
     final req = raw['requestId']?.toString() ?? '';
-    final payload = (raw['result'] as Map<dynamic, dynamic>?)?.cast<String, dynamic>();
+    final payload = (raw['result'] as Map<dynamic, dynamic>?)
+        ?.cast<String, dynamic>();
     final parsed = InstallResult.fromPlatformPayload(payload);
     return InstallEvent(requestId: req, result: parsed, rawPayload: payload);
   }

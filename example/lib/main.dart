@@ -28,8 +28,7 @@ class _MyAppState extends State<MyApp> {
   Map<String, dynamic>? _lastRawInstallPayload;
   StreamSubscription<Map<String, dynamic>>? _installSub;
 
-    static const String _exampleLpa =
-      'LPA:1\$SMDP.GSMA.COM\$ABC1234567890';
+  static const String _exampleLpa = 'LPA:1\$SMDP.GSMA.COM\$ABC1234567890';
 
   @override
   void initState() {
@@ -40,7 +39,8 @@ class _MyAppState extends State<MyApp> {
     // Listen to platform install callbacks
     _installSub = _esimManagerPlugin.onInstallResult.listen((event) {
       addLog('Install callback (raw): ${event.toString()}');
-      final resultObj = (event['result'] as Map<dynamic, dynamic>?)?.cast<String, dynamic>();
+      final resultObj = (event['result'] as Map<dynamic, dynamic>?)
+          ?.cast<String, dynamic>();
       setState(() {
         _lastRawInstallPayload = resultObj;
       });
@@ -49,7 +49,9 @@ class _MyAppState extends State<MyApp> {
         setState(() {
           _lastParsedInstall = parsed;
         });
-        addLog('Parsed install result: status=${parsed.status}, message=${parsed.message ?? ''}, profileId=${parsed.profileId ?? ''}');
+        addLog(
+          'Parsed install result: status=${parsed.status}, message=${parsed.message ?? ''}, profileId=${parsed.profileId ?? ''}',
+        );
       } catch (e) {
         addLog('Error parsing install result: $e');
       }
@@ -76,7 +78,8 @@ class _MyAppState extends State<MyApp> {
     // We also handle the message potentially returning null.
     try {
       platformVersion =
-          await _esimManagerPlugin.getPlatformVersion() ?? 'Unknown platform version';
+          await _esimManagerPlugin.getPlatformVersion() ??
+          'Unknown platform version';
     } on PlatformException {
       platformVersion = 'Failed to get platform version.';
     }
@@ -103,7 +106,9 @@ class _MyAppState extends State<MyApp> {
     setState(() {
       status = 'Install status: ${result.status.name}';
     });
-    addLog('installEsim(lpa) => status: ${result.status}, message: ${result.message}');
+    addLog(
+      'installEsim(lpa) => status: ${result.status}, message: ${result.message}',
+    );
   }
 
   void _fillExampleLpa() {
@@ -123,9 +128,7 @@ class _MyAppState extends State<MyApp> {
   Widget build(BuildContext context) {
     return MaterialApp(
       home: Scaffold(
-        appBar: AppBar(
-          title: const Text('Plugin example app'),
-        ),
+        appBar: AppBar(title: const Text('Plugin example app')),
         body: Center(
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(16),
@@ -180,15 +183,31 @@ class _MyAppState extends State<MyApp> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text('Last install (parsed):', style: TextStyle(fontWeight: FontWeight.bold)),
+                        const Text(
+                          'Last install (parsed):',
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
                         const SizedBox(height: 8),
                         Text('Status: ${_lastParsedInstall?.status ?? 'n/a'}'),
-                        Text('Message: ${_lastParsedInstall?.message ?? 'n/a'}'),
-                        Text('ProfileId: ${_lastParsedInstall?.profileId ?? 'n/a'}'),
+                        Text(
+                          'Message: ${_lastParsedInstall?.message ?? 'n/a'}',
+                        ),
+                        Text(
+                          'ProfileId: ${_lastParsedInstall?.profileId ?? 'n/a'}',
+                        ),
                         const SizedBox(height: 8),
-                        const Text('Last install (raw payload):', style: TextStyle(fontWeight: FontWeight.bold)),
+                        const Text(
+                          'Last install (raw payload):',
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
                         const SizedBox(height: 8),
-                        Text(_lastRawInstallPayload != null ? const JsonEncoder.withIndent('  ').convert(_lastRawInstallPayload) : 'n/a'),
+                        Text(
+                          _lastRawInstallPayload != null
+                              ? const JsonEncoder.withIndent(
+                                  '  ',
+                                ).convert(_lastRawInstallPayload)
+                              : 'n/a',
+                        ),
                       ],
                     ),
                   ),

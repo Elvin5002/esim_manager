@@ -11,7 +11,8 @@ class MethodChannelEsimManager extends EsimManagerPlatform {
   @visibleForTesting
   final methodChannel = const MethodChannel('esim_manager');
 
-  final _installResultController = StreamController<Map<String, dynamic>>.broadcast();
+  final _installResultController =
+      StreamController<Map<String, dynamic>>.broadcast();
   final _installEventController = StreamController<InstallEvent>.broadcast();
 
   MethodChannelEsimManager() {
@@ -19,7 +20,8 @@ class MethodChannelEsimManager extends EsimManagerPlatform {
   }
 
   @override
-  Stream<Map<String, dynamic>> get onInstallResult => _installResultController.stream;
+  Stream<Map<String, dynamic>> get onInstallResult =>
+      _installResultController.stream;
 
   @override
   Stream<InstallEvent> get installEvents => _installEventController.stream;
@@ -47,14 +49,18 @@ class MethodChannelEsimManager extends EsimManagerPlatform {
 
   @override
   Future<String?> getPlatformVersion() async {
-    final version = await methodChannel.invokeMethod<String>('getPlatformVersion');
+    final version = await methodChannel.invokeMethod<String>(
+      'getPlatformVersion',
+    );
     return version;
   }
 
   @override
   Future<bool> isEsimSupported() async {
     try {
-      final supported = await methodChannel.invokeMethod<bool>('isEsimSupported');
+      final supported = await methodChannel.invokeMethod<bool>(
+        'isEsimSupported',
+      );
       return supported == true;
     } on PlatformException {
       return false;
@@ -63,7 +69,9 @@ class MethodChannelEsimManager extends EsimManagerPlatform {
 
   @override
   Future<List<EsimProfile>> listProfiles() async {
-    final result = await methodChannel.invokeMethod<List<dynamic>>('listProfiles');
+    final result = await methodChannel.invokeMethod<List<dynamic>>(
+      'listProfiles',
+    );
     if (result == null) return <EsimProfile>[];
     return result
         .map((e) => EsimProfile.fromMap(e as Map<dynamic, dynamic>))
@@ -73,7 +81,10 @@ class MethodChannelEsimManager extends EsimManagerPlatform {
   @override
   Future<InstallResult> installEsim(String lpa) async {
     if (lpa.trim().isEmpty) {
-      return InstallResult(status: InstallStatus.failed, message: 'LPA string cannot be empty');
+      return InstallResult(
+        status: InstallStatus.failed,
+        message: 'LPA string cannot be empty',
+      );
     }
     try {
       final result = await methodChannel.invokeMethod<dynamic>(
@@ -86,7 +97,9 @@ class MethodChannelEsimManager extends EsimManagerPlatform {
       final success = result == true;
       return InstallResult(
         status: success ? InstallStatus.success : InstallStatus.failed,
-        message: success ? 'Installer launched successfully' : 'Failed to launch installer',
+        message: success
+            ? 'Installer launched successfully'
+            : 'Failed to launch installer',
       );
     } on PlatformException catch (e) {
       debugPrint('eSIM install error: ${e.message}');
@@ -97,7 +110,10 @@ class MethodChannelEsimManager extends EsimManagerPlatform {
   @override
   Future<bool> removeProfile(String profileId) async {
     try {
-      final removed = await methodChannel.invokeMethod<bool>('removeProfile', <String, dynamic>{'profileId': profileId});
+      final removed = await methodChannel.invokeMethod<bool>(
+        'removeProfile',
+        <String, dynamic>{'profileId': profileId},
+      );
       return removed == true;
     } on PlatformException {
       return false;
@@ -106,7 +122,9 @@ class MethodChannelEsimManager extends EsimManagerPlatform {
 
   @override
   Future<EsimProfile?> getActiveProfile() async {
-    final result = await methodChannel.invokeMethod<Map<dynamic, dynamic>?>('getActiveProfile');
+    final result = await methodChannel.invokeMethod<Map<dynamic, dynamic>?>(
+      'getActiveProfile',
+    );
     if (result == null) return null;
     return EsimProfile.fromMap(result);
   }

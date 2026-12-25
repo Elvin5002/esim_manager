@@ -44,7 +44,7 @@ class EsimManagerPlugin: FlutterPlugin, MethodChannel.MethodCallHandler, Activit
       }
 
       "installEsim" -> {
-        val lpa = call.argument<String>("lpa") ?: ""
+        val lpa = call.argument<String>("lpa")?.trim() ?: ""
         if (lpa.isEmpty()) {
           result.success(mapOf("status" to "failed", "message" to "lpa empty"))
           return
@@ -76,7 +76,7 @@ class EsimManagerPlugin: FlutterPlugin, MethodChannel.MethodCallHandler, Activit
   }
 
   private fun installViaUniversalLink(activity: Activity, lpa: String): Boolean {
-    val lpaCode = if (lpa.startsWith("LPA:")) lpa else "LPA:$lpa"
+    val lpaCode = if (lpa.startsWith("LPA:", ignoreCase = true)) lpa else "LPA:$lpa"
     val url = "https://esimsetup.android.com/esim_qrcode_provisioning?carddata=${Uri.encode(lpaCode)}"
     val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
 
