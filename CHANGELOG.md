@@ -1,3 +1,13 @@
+## 0.2.0
+- **Breaking (since 0.1.1):** `installEsim` returns a structured `InstallResult` instead of a boolean. 0.1.1 shipped this without a breaking version number, so please use 0.2.0 instead
+- iOS: added support for iPhone 18 Pro, iPhone 18 Pro Max and iPhone Duo. All iPhones from XS / XR on are now recognised, so new models no longer need a plugin update
+- iOS: added missing cellular iPads, including iPad (A16), iPad Air (M3, M4), iPad Pro (M5) and iPad mini (A20 Pro)
+- iOS: Wi-Fi only iPads are no longer reported as supporting eSIM
+- iOS: LPA strings without the `LPA:` prefix or containing characters such as `&` are now handled correctly
+- iOS: fixed Swift Package Manager support by moving the package to `ios/esim_manager`
+- Documented the public API and corrected the README
+- Formatted the code and stopped publishing local build files
+
 ## 0.1.1
 - Upgraded `installEsim` to return structured `InstallResult` (`success`, `failed`, `pending`) instead of a boolean
 - Added input validation for LPA strings in `installEsim`

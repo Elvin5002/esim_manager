@@ -11,7 +11,7 @@ on **Android** and **iOS** using official, system-supported provisioning flows.
 
 - Detect whether a device supports **eSIM**
 - Install eSIM profiles using a single **LPA string** API on both Android and iOS
-- Listen to install result events for advanced integrations
+- Get a structured result telling you whether the system installer opened
 
 Designed for **travel eSIM apps**, **telecom providers**, **enterprise device onboarding**, and **carrier provisioning flows**.
 
@@ -23,7 +23,7 @@ Designed for **travel eSIM apps**, **telecom providers**, **enterprise device on
 - 📲 Unified install API: `installEsim(lpa)`
 - 🤖 **Android** installation using system eSIM setup link
 - 🍎 **iOS** installation using Apple’s official **LPA UI**
-- 🔁 Stream-based install result callbacks
+- ✅ Structured `InstallResult` with status and message
 - 🧩 Clean, platform-agnostic Dart API
 
 ---
@@ -43,7 +43,7 @@ Add the dependency to your `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  esim_manager: ^0.0.6
+  esim_manager: ^0.2.0
 ```
 
 Then run:
@@ -82,38 +82,37 @@ Use one API for both platforms with a valid LPA string:
 ```dart
 final esimManager = EsimManager();
 
-const lpa = 'LPA:1$YOUR_SMDP_ADDRESS$YOUR_ACTIVATION_CODE';
-final ok = await esimManager.installEsim(lpa);
+const lpa = r'LPA:1$YOUR_SMDP_ADDRESS$YOUR_ACTIVATION_CODE';
+final result = await esimManager.installEsim(lpa);
 
-print('Installer opened: $ok');
+if (result.status == InstallStatus.success) {
+  print('System eSIM setup opened');
+} else {
+  print('Could not open eSIM setup: ${result.message}');
+}
 ```
+
+`InstallStatus.success` means the system setup screen was opened. The OS does not
+tell the app whether the user finished the installation.
 
 On iOS and Android, this opens the system eSIM installation flow.
 
 ---
 
-### 🔁 Listen for Install Result Events
+### 🔁 Install Result Events
 
-You can listen to installation updates using a stream:
-
-```dart
-EsimManager().installEvents.listen((event) {
-  print('Request ID: ${event.requestId}');
-  print('Status: ${event.result.status}');
-  print('Message: ${event.result.message}');
-});
-```
-
-Useful for:
-- Analytics
-- Error tracking
-- Multi-step provisioning flows
+`installEvents` and `onInstallResult` are reserved for platform install callbacks.
+The Android and iOS implementations do not emit any events yet, so use the
+`InstallResult` returned by `installEsim` instead.
 
 ---
 
 ## ⚠️ Notes & Limitations
 
 - iOS **does not allow silent eSIM installation**
+- `isEsimSupported()` on iOS covers iPhone XS / XR and every newer iPhone, plus cellular iPads with eSIM
+- iPhones sold in mainland China may be reported as supported even though most have no eSIM (they share model identifiers)
+- `listProfiles()`, `getActiveProfile()` and `removeProfile()` are placeholders: regular apps are not allowed to do this
 - Android installation behavior can vary by OEM and OS implementation
 - Always test on **real devices** with eSIM support
 - Emulator / Simulator **does not support eSIM**

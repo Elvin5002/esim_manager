@@ -1,5 +1,5 @@
 group = "com.example.esim_manager"
-version = "0.0.5"
+version = "0.2.0"
 
 buildscript {
     ext.kotlin_version = "2.2.20"

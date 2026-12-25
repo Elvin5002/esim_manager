@@ -43,9 +43,10 @@ class MockEsimManagerPlatform
 
   @override
   Stream<InstallEvent> get installEvents => Stream.empty();
-  
+
   @override
-  Future<InstallResult> installEsim(String lpa) => Future.value(InstallResult(status: InstallStatus.success, message: 'ok'));
+  Future<InstallResult> installEsim(String lpa) =>
+      Future.value(InstallResult(status: InstallStatus.success, message: 'ok'));
 }
 
 void main() {

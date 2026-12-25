@@ -12,31 +12,47 @@ void main() {
   const MethodChannel channel = MethodChannel('esim_manager');
 
   setUp(() {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
-      channel,
-      (MethodCall methodCall) async {
-        switch (methodCall.method) {
-          case 'getPlatformVersion':
-            return '42';
-          case 'isEsimSupported':
-            return true;
-          case 'listProfiles':
-            return [
-              {'id': 'p1', 'iccid': 'iccid1', 'eid': 'eid1', 'nickname': 'Work', 'isActive': true},
-              {'id': 'p2', 'iccid': 'iccid2', 'eid': 'eid2', 'nickname': 'Travel', 'isActive': false},
-            ];
-          case 'installEsim':
-            // Simulate that the system accepted opening the URL on iOS
-            return true;
-          case 'removeProfile':
-            return true;
-          case 'getActiveProfile':
-            return {'id': 'p1', 'iccid': 'iccid1', 'eid': 'eid1', 'nickname': 'Work', 'isActive': true};
-          default:
-            return null;
-        }
-      },
-    );
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (MethodCall methodCall) async {
+          switch (methodCall.method) {
+            case 'getPlatformVersion':
+              return '42';
+            case 'isEsimSupported':
+              return true;
+            case 'listProfiles':
+              return [
+                {
+                  'id': 'p1',
+                  'iccid': 'iccid1',
+                  'eid': 'eid1',
+                  'nickname': 'Work',
+                  'isActive': true,
+                },
+                {
+                  'id': 'p2',
+                  'iccid': 'iccid2',
+                  'eid': 'eid2',
+                  'nickname': 'Travel',
+                  'isActive': false,
+                },
+              ];
+            case 'installEsim':
+              // Simulate that the system accepted opening the URL on iOS
+              return true;
+            case 'removeProfile':
+              return true;
+            case 'getActiveProfile':
+              return {
+                'id': 'p1',
+                'iccid': 'iccid1',
+                'eid': 'eid1',
+                'nickname': 'Work',
+                'isActive': true,
+              };
+            default:
+              return null;
+          }
+        });
   });
 
   test('install result callback is received via stream', () async {
@@ -48,11 +64,17 @@ void main() {
     });
 
     // Simulate platform calling back with install result
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.handlePlatformMessage(
-      channel.name,
-      const StandardMethodCodec().encodeMethodCall(MethodCall('onInstallResult', {'requestId': 'r1', 'result': {'status': 'success'}})),
-      (ByteData? data) {},
-    );
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .handlePlatformMessage(
+          channel.name,
+          const StandardMethodCodec().encodeMethodCall(
+            MethodCall('onInstallResult', {
+              'requestId': 'r1',
+              'result': {'status': 'success'},
+            }),
+          ),
+          (ByteData? data) {},
+        );
 
     final event = await completer.future.timeout(const Duration(seconds: 2));
     expect(event['requestId'], 'r1');
@@ -67,11 +89,17 @@ void main() {
       }
     });
 
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.handlePlatformMessage(
-      channel.name,
-      const StandardMethodCodec().encodeMethodCall(MethodCall('onInstallResult', {'requestId': 'r2', 'result': {'accepted': true}})),
-      (ByteData? data) {},
-    );
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .handlePlatformMessage(
+          channel.name,
+          const StandardMethodCodec().encodeMethodCall(
+            MethodCall('onInstallResult', {
+              'requestId': 'r2',
+              'result': {'accepted': true},
+            }),
+          ),
+          (ByteData? data) {},
+        );
 
     final event = await completer.future.timeout(const Duration(seconds: 2));
     expect(event.requestId, 'r2');
@@ -79,7 +107,8 @@ void main() {
   });
 
   tearDown(() {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(channel, null);
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, null);
   });
 
   test('getPlatformVersion', () async {

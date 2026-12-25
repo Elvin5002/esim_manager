@@ -1,21 +1,19 @@
-// swift-tools-version: 5.8
+// swift-tools-version: 5.9
 import PackageDescription
 
 let package = Package(
     name: "esim_manager",
     platforms: [
-        .iOS(.v13)
+        .iOS("13.0")
     ],
     products: [
-        .library(
-            name: "esim_manager",
-            targets: ["esim_manager"]
-        )
+        .library(name: "esim-manager", targets: ["esim_manager"])
     ],
+    dependencies: [],
     targets: [
         .target(
             name: "esim_manager",
-            path: "Classes"
+            dependencies: []
         )
     ]
 )
